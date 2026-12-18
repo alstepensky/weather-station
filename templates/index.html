@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Weather Station</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>Weather Station</h1>
+            <p>📍 Ramat Gan, Israel</p>
+        </header>
+
+        <section class="current-weather">
+            <h2>Current Weather</h2>
+
+            <div class="weather-hero">
+                <div>
+                    <div id="temperature">-- °C</div>
+
+                    <div class="temperature-range">
+                        <span class="min-temp">
+                            Min <span id="today-min">--</span>
+                        </span>
+
+                        <span class="max-temp">
+                            Max <span id="today-max">--</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="weather-condition">
+                    <div id="weather-icon"></div>
+                    <p id="weather-description"></p>
+                </div>
+            </div>
+
+            <div class="metrics">
+                <div>
+                    <p>💧 Humidity</p>
+                    <span id="humidity">-- %</span>
+                </div>
+
+                <div>
+                    <p>💨 Wind Speed</p>
+                    <span id="wind">-- km/h</span>
+                </div>
+
+                <div>
+                    <p>🌅 Sunrise</p>
+                    <span id="sunrise">--:--</span>
+                </div>
+
+                <div>
+                    <p>🌇 Sunset</p>
+                    <span id="sunset">--:--</span>
+                </div>
+            </div>
+
+            <p id="last-updated"></p>
+        </section>
+
+        <section class="forecast-section">
+            <h2>7-Day Forecast</h2>
+            <div id="forecast" class="forecast-grid"></div>
+        </section>
+
+	<section class="history-section">
+            <h2>Weather History</h2>
+
+          <div class="history-controls">
+           <select id="history-metric">
+            <option value="temperature">Temperature</option>
+            <option value="humidity">Humidity</option>
+            <option value="wind_speed">Wind Speed</option>
+        </select>
+
+        <select id="history-range">
+            <option value="24">Last 24 hours</option>
+            <option value="168">Last 7 days</option>
+            <option value="720">Last 30 days</option>
+        </select>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="history-chart"></canvas>
+    </div>
+
+    <p id="history-status" role="status"></p>
+</section>
+
+        <p id="status" role="status">
+            Loading weather data...
+        </p>
+    </main>
+
+    <script src="/static/js/weather.js"></script>
+    <script src="/static/js/chart.umd.min.js"></script>
+    <script src="/static/js/history.js"></script>
+</body>
+</html>
+

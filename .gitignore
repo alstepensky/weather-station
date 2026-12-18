@@ -1,0 +1,23 @@
+.env.postgres
+.env.weather
+
+# Environment variables and credentials
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Logs
+*.log
+
+# Backups
+*.bak
+*.dump
+
+# Editor files
+*.swp
+.vscode/
+.idea/
