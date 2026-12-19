@@ -11,8 +11,11 @@ URL = (
     "&forecast_days=7"
 )
 
-def fetch_weather(timezone="Asia/Jerusalem"):
+def fetch_weather(timezone="Asia/Jerusalem", *, include_hourly=False):
     url = f"{URL}&timezone={timezone}"
+
+    if include_hourly:
+        url += "&hourly=temperature_2m,precipitation_probability,weather_code,is_day"
 
     with urlopen(url, timeout=10) as response:
         return json.load(response)

@@ -24,7 +24,7 @@ def health():
 @app.route("/api/weather")
 def get_weather():
     try:
-        return jsonify(fetch_weather())
+        return jsonify(fetch_weather(include_hourly=request.args.get("hourly") == "1"))
 
     except (URLError, TimeoutError, JSONDecodeError) as error:
         app.logger.error("Weather API error: %s", error)
@@ -87,6 +87,30 @@ def get_history():
         return jsonify({
             "error": "Database unavailable"
         }), 503
+
+
+@app.route("/api/status")
+def get_status():
+    """Read collection timestamps without changing the collector or its schema."""
+    try:
+        with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    SELECT MAX(created_at) AS last_saved_at,
+                           MAX(observed_at) AS last_observed_at
+                    FROM weather_history
+                    WHERE location = %s
+                """, ("Ramat Gan",))
+                record = cursor.fetchone()
+
+        return jsonify({
+            key: value.isoformat() if value is not None else None
+            for key, value in record.items()
+        })
+
+    except psycopg.Error as error:
+        app.logger.error("Collection status database error: %s", error)
+        return jsonify({"error": "Database unavailable"}), 503
 
 
 if __name__ == "__main__":

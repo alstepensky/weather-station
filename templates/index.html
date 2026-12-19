@@ -1,107 +1,87 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Weather Station</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>Weather Station · Ramat Gan</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <script defer src="/static/js/chart.umd.min.js"></script>
+    <script defer src="/static/js/dashboard.js"></script>
+    <script defer src="/static/js/weather.js"></script>
+    <script defer src="/static/js/history.js"></script>
 </head>
-
 <body>
-    <main>
-        <header>
-            <h1>Weather Station</h1>
-            <p>📍 Ramat Gan, Israel</p>
-        </header>
+<main class="dashboard">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true"><svg><use href="/static/vendor/lucide.svg#cloud-sun"/></svg></div>
+            <div><h1>Weather Station</h1><p class="location"><svg class="icon"><use href="/static/vendor/lucide.svg#map-pin"/></svg> Ramat Gan, Israel</p></div>
+        </div>
+        <div class="header-actions">
+            <div class="local-clock"><time id="local-time">--:--</time><span id="local-date">--</span></div>
+            <button id="refresh-button" class="button" type="button" aria-label="Refresh weather and history"><svg class="icon"><use href="/static/vendor/lucide.svg#refresh-cw"/></svg><span>Refresh</span></button>
+            <button id="theme-button" class="button icon-button" type="button" aria-label="Switch to light theme" title="Switch theme"><svg class="icon"><use href="/static/vendor/lucide.svg#sun"/></svg></button>
+        </div>
+    </header>
 
-        <section class="current-weather">
-            <h2>Current Weather</h2>
+    <section class="monitoring panel" aria-label="Service monitoring">
+        <div class="monitor-item"><span class="monitor-label"><span class="status-dot" id="api-dot"></span> Weather API</span><strong id="api-status" aria-live="polite">Checking…</strong></div>
+        <div class="monitor-item"><span class="monitor-label"><span class="status-dot" id="db-dot"></span> Collection</span><strong id="collection-status" aria-live="polite">Checking…</strong></div>
+        <div class="monitor-item"><span class="monitor-label"><svg class="icon"><use href="/static/vendor/lucide.svg#database"/></svg> Last saved record</span><strong id="last-collected">—</strong></div>
+        <div class="monitor-item"><span class="monitor-label"><svg class="icon"><use href="/static/vendor/lucide.svg#clock"/></svg> Next dashboard refresh</span><strong id="countdown">—</strong></div>
+    </section>
 
-            <div class="weather-hero">
-                <div>
-                    <div id="temperature">-- °C</div>
-
-                    <div class="temperature-range">
-                        <span class="min-temp">
-                            Min <span id="today-min">--</span>
-                        </span>
-
-                        <span class="max-temp">
-                            Max <span id="today-max">--</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="weather-condition">
-                    <div id="weather-icon"></div>
-                    <p id="weather-description"></p>
-                </div>
+    <section class="current-weather panel loading" id="current-panel" aria-labelledby="current-title" aria-busy="true">
+        <div class="section-heading"><h2 id="current-title">Current weather</h2><div class="current-heading-right"><time id="current-date" class="date-chip"></time><span id="freshness" class="pill" hidden></span></div></div>
+        <div class="weather-hero">
+            <div class="hero-reading">
+                <div id="temperature" class="skeleton-target">—<span>°C</span></div>
+                <div class="temperature-range"><span class="min-temp">Min <strong id="today-min">—</strong></span><span class="max-temp">Max <strong id="today-max">—</strong></span></div>
             </div>
-
-            <div class="metrics">
-                <div>
-                    <p>💧 Humidity</p>
-                    <span id="humidity">-- %</span>
-                </div>
-
-                <div>
-                    <p>💨 Wind Speed</p>
-                    <span id="wind">-- km/h</span>
-                </div>
-
-                <div>
-                    <p>🌅 Sunrise</p>
-                    <span id="sunrise">--:--</span>
-                </div>
-
-                <div>
-                    <p>🌇 Sunset</p>
-                    <span id="sunset">--:--</span>
-                </div>
+            <div class="weather-condition skeleton-target">
+                <div id="weather-icon" class="weather-icon"></div>
+                <p id="weather-description">—</p>
             </div>
+        </div>
+        <div class="metrics">
+            <div class="metric"><svg class="metric-icon cyan"><use href="/static/vendor/lucide.svg#droplets"/></svg><div><p>Humidity</p><strong id="humidity" class="skeleton-target">—</strong></div></div>
+            <div class="metric"><svg class="metric-icon violet"><use href="/static/vendor/lucide.svg#wind"/></svg><div><p>Wind speed</p><strong id="wind" class="skeleton-target">—</strong></div></div>
+            <div class="metric"><svg class="metric-icon amber"><use href="/static/vendor/lucide.svg#sunrise"/></svg><div><p>Sunrise</p><strong id="sunrise" class="skeleton-target">—</strong></div></div>
+            <div class="metric"><svg class="metric-icon amber"><use href="/static/vendor/lucide.svg#sunset"/></svg><div><p>Sunset</p><strong id="sunset" class="skeleton-target">—</strong></div></div>
+        </div>
+        <div class="section-footer"><span><svg class="icon"><use href="/static/vendor/lucide.svg#clock"/></svg> <span id="last-updated">Awaiting observation</span></span></div>
+        <div id="weather-error" class="notice" role="status" hidden><span id="weather-error-text"></span><button type="button" class="text-button" id="weather-retry">Retry</button></div>
+    </section>
 
-            <p id="last-updated"></p>
-        </section>
+    <section class="history-section panel loading" id="history-panel" aria-labelledby="history-title" aria-busy="true">
+        <div class="section-heading"><h2 id="history-title">Weather history</h2><span class="subtle" id="history-count">—</span></div>
+        <div class="history-controls">
+            <label class="select-label"><span class="sr-only">Weather metric</span><svg class="icon"><use href="/static/vendor/lucide.svg#activity"/></svg><select id="history-metric"><option value="temperature">Temperature</option><option value="humidity">Humidity</option><option value="wind_speed">Wind speed</option></select></label>
+            <div class="segmented" role="group" aria-label="History time range">
+                <button type="button" data-hours="24" aria-pressed="true">24h</button><button type="button" data-hours="168" aria-pressed="false">7 days</button><button type="button" data-hours="720" aria-pressed="false">30 days</button>
+            </div>
+        </div>
+        <div class="chart-meta"><span id="chart-legend"><i></i> <span id="chart-label">Temperature (°C)</span></span><span class="subtle" id="chart-date-range"></span></div>
+        <div class="chart-container">
+            <canvas id="history-chart" role="img" aria-label="Historical weather chart"></canvas>
+            <div id="chart-placeholder" class="chart-placeholder" role="status">Loading history…</div>
+        </div>
+        <div class="section-footer history-footer"><span id="history-status" role="status">Loading records…</span><button type="button" class="text-button" id="history-retry" hidden>Retry</button></div>
+    </section>
 
-        <section class="forecast-section">
-            <h2>7-Day Forecast</h2>
-            <div id="forecast" class="forecast-grid"></div>
-        </section>
-
-	<section class="history-section">
-            <h2>Weather History</h2>
-
-          <div class="history-controls">
-           <select id="history-metric">
-            <option value="temperature">Temperature</option>
-            <option value="humidity">Humidity</option>
-            <option value="wind_speed">Wind Speed</option>
-        </select>
-
-        <select id="history-range">
-            <option value="24">Last 24 hours</option>
-            <option value="168">Last 7 days</option>
-            <option value="720">Last 30 days</option>
-        </select>
-    </div>
-
-    <div class="chart-container">
-        <canvas id="history-chart"></canvas>
-    </div>
-
-    <p id="history-status" role="status"></p>
-</section>
-
-        <p id="status" role="status">
-            Loading weather data...
-        </p>
-    </main>
-
-    <script src="/static/js/weather.js"></script>
-    <script src="/static/js/chart.umd.min.js"></script>
-    <script src="/static/js/history.js"></script>
+    <section class="forecast-section" aria-labelledby="forecast-title">
+        <div class="section-heading"><h2 id="forecast-title">7-day forecast</h2><button type="button" id="hourly-toggle" class="button hourly-toggle" aria-expanded="false" aria-controls="hourly-panel"><svg class="icon"><use href="/static/vendor/lucide.svg#clock"/></svg> Next 24 hours <span id="hourly-chevron" aria-hidden="true">+</span></button></div>
+        <div id="forecast" class="forecast-grid" aria-busy="true" tabindex="0" aria-label="Seven-day forecast, scroll horizontally if needed">
+            {% for i in range(7) %}<article class="forecast-card panel forecast-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></article>{% endfor %}
+        </div>
+        <div id="hourly-panel" class="panel hourly-panel" hidden>
+            <div class="section-heading"><h2>Hourly forecast</h2><span id="hourly-period" class="subtle"></span></div>
+            <div id="hourly-forecast" class="hourly-grid" tabindex="0" aria-label="Hourly forecast, scroll horizontally"></div>
+            <p id="hourly-message" class="subtle" role="status">Loading hourly forecast…</p>
+        </div>
+    </section>
+    <footer class="dashboard-footer"><span>Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span><span>Timezone · Asia/Jerusalem</span></footer>
+</main>
 </body>
 </html>
-
